@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/auth_provider.dart';
+import '../../../core/utils/validators.dart';
 import '../../shared/screens/role_router_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -43,7 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         MaterialPageRoute(builder: (_) => const RoleRouterScreen()),
       );
     } catch (e) {
-      setState(() => _errorMessage = 'Giriş başarısız: e-posta veya şifre hatalı');
+      setState(() => _errorMessage = Validators.friendlyError(e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -77,8 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       labelText: 'E-posta',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) =>
-                        (value == null || value.isEmpty) ? 'E-posta girin' : null,
+                    validator: Validators.email,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(

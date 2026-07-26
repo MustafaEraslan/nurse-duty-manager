@@ -51,3 +51,6 @@ app.*.map.json
 google-services.json
 GoogleService-Info.plist
 firebase_options.dart
+
+# Supabase CLI local cache
+supabase/.temp/
