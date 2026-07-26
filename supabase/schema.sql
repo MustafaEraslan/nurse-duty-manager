@@ -329,9 +329,68 @@ create trigger trg_notify_patient_status
   for each row execute function notify_patient_status();
 
 -- ----------------------------------------------------------------------------
+-- Chat: direct messages between a nurse and the head nurse, or between two
+-- nurses who share a shift (same day, same ward). No open ward broadcast.
+-- ----------------------------------------------------------------------------
+create table chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references profiles(id) on delete cascade,
+  receiver_id uuid not null references profiles(id) on delete cascade,
+  ward_id uuid not null references wards(id) on delete cascade,
+  body text not null check (char_length(trim(body)) > 0),
+  created_at timestamptz not null default now()
+);
+
+create index idx_chat_messages_ward_id on chat_messages(ward_id, created_at);
+create index idx_chat_messages_receiver_id on chat_messages(receiver_id, created_at);
+
+alter table chat_messages enable row level security;
+
+create or replace function can_chat_with(other_id uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select
+    other_id <> auth.uid()
+    and (
+      -- I'm head nurse and the other person is in my ward.
+      (
+        auth_role() = 'head_nurse'
+        and exists (
+          select 1 from profiles p where p.id = other_id and p.ward_id = auth_ward_id()
+        )
+      )
+      -- The other person is the head nurse of my ward.
+      or exists (
+        select 1 from profiles p
+        where p.id = other_id and p.role = 'head_nurse' and p.ward_id = auth_ward_id()
+      )
+      -- We share an overlapping shift in the same ward.
+      or exists (
+        select 1
+        from shifts s1
+        join shifts s2
+          on s1.ward_id = s2.ward_id
+          and s1.start_time < s2.end_time
+          and s2.start_time < s1.end_time
+        where s1.nurse_id = auth.uid() and s2.nurse_id = other_id
+      )
+    );
+$$;
+
+create policy chat_messages_select on chat_messages
+  for select using (sender_id = auth.uid() or receiver_id = auth.uid());
+
+create policy chat_messages_insert on chat_messages
+  for insert with check (
+    sender_id = auth.uid() and can_chat_with(receiver_id)
+  );
+
+-- ----------------------------------------------------------------------------
 -- Realtime: enable for tables the app subscribes to
 -- ----------------------------------------------------------------------------
 alter publication supabase_realtime add table notifications;
 alter publication supabase_realtime add table shifts;
 alter publication supabase_realtime add table quick_alerts;
 alter publication supabase_realtime add table patients;
+alter publication supabase_realtime add table chat_messages;

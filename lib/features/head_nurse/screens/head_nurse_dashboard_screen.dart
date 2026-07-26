@@ -7,6 +7,7 @@ import '../../auth/screens/login_screen.dart';
 import '../../shared/widgets/notification_icon_button.dart';
 import '../providers/head_nurse_providers.dart';
 import 'create_shift_screen.dart';
+import 'head_nurse_chat_contacts_screen.dart';
 import 'nurse_list_screen.dart';
 import 'shift_calendar_screen.dart';
 
@@ -91,6 +92,14 @@ class HeadNurseDashboardScreen extends ConsumerWidget {
               label: const Text('Hemşire Listesi'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const NurseListScreen()),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.chat_bubble_outline),
+              label: const Text('Mesajlar'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HeadNurseChatContactsScreen()),
               ),
             ),
           ],

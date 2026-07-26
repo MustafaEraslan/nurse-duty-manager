@@ -7,6 +7,7 @@ import '../../auth/screens/login_screen.dart';
 import '../../shared/screens/notification_history_screen.dart';
 import '../../shared/widgets/notification_icon_button.dart';
 import '../providers/nurse_providers.dart';
+import 'chat_contacts_screen.dart';
 import 'my_shifts_screen.dart';
 import 'quick_alert_screen.dart';
 
@@ -72,6 +73,14 @@ class NurseHomeScreen extends ConsumerWidget {
               label: const Text('Hızlı Bildirim Gönder'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const QuickAlertScreen()),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.chat_bubble_outline),
+              label: const Text('Mesajlar'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ChatContactsScreen()),
               ),
             ),
             const SizedBox(height: 12),
